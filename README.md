@@ -73,7 +73,7 @@ Coverage is the share of the 3,883 movies that appears in anyone's top 10. Diver
 | 31 new users, test window | 0.369 and 0.352. Naming genres did not help this small group |
 | Movies with their likes hidden | The two-tower finds them in the top 100 for 2.3% of the likes, against 32.5% when the likes are known |
 
-A new user's first five likes stand in for the genres they would name. All tables, depths and re-ranker settings are in [reports/ml-1m/results.md](reports/ml-1m/results.md).
+A new user's first five likes stand in for the genres they would name. All tables, depths and re-ranker settings are in the reports for the [test window](reports/ml-1m/results.md) and the [validation window](reports/ml-1m-val/results.md).
 
 ### Serving
 
@@ -190,7 +190,7 @@ make figure       # redraw the chart (installs matplotlib)
 |---|---|
 | `src/recsys/` | The package: `core`, `data`, `retrieval`, `ranking`, `rerank`, `evaluation` |
 | `configs/` | MovieLens and smoke settings |
-| `reports/ml-1m/` | The committed results |
+| `reports/` | Committed results for the test and validation windows |
 | `docs/` | Design, model card, decision records |
 
 ## License

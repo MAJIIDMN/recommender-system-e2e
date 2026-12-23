@@ -4,7 +4,7 @@ Status: accepted, 2026-12-23
 
 ## Context
 
-The ranker's top 10 can fill up with one genre. Two re-rankers trade some of its order for variety. Both were compared on the validation window, before the test window was scored.
+The ranker's top 10 can fill up with one genre. Two re-rankers trade some of its order for variety. Both were compared on the validation window, before the test window was scored ([validation report](../../reports/ml-1m-val/results.md)).
 
 | Re-ranker | nDCG@10 | Genre distance |
 |---|---|---|

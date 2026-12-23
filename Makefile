@@ -6,7 +6,7 @@ CODE := src tests
 CONFIG ?= configs/ml-1m.yaml
 PORT ?= 8000
 
-.PHONY: setup hooks test lint format data eval figure train serve serve-bench smoke clean
+.PHONY: setup hooks test lint format data eval eval-val figure train serve serve-bench smoke clean
 
 setup:            ## everything needed for tests and the offline smoke run
 	uv sync --frozen
@@ -30,6 +30,9 @@ data:             ## download MovieLens 1M (5.9 MB); FROM=path uses a local copy
 
 eval:             ## train and score on the test window, writes reports/ml-1m/
 	$(RUN) recsys eval -c $(CONFIG) --out reports/ml-1m
+
+eval-val:         ## the same on the validation window, for choosing settings
+	$(RUN) recsys eval -c $(CONFIG) --moment val --out reports/ml-1m-val
 
 figure:           ## redraw docs/images/results.png (installs matplotlib)
 	uv run --frozen --extra figures recsys figure
