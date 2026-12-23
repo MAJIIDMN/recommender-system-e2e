@@ -19,6 +19,7 @@ _BUILTIN = (
     "recsys.retrieval.als",
     "recsys.retrieval.two_tower",
     "recsys.ranking.rankers",
+    "recsys.rerank.diversity",
 )
 
 
