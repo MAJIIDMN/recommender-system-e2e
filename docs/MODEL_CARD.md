@@ -59,7 +59,7 @@ Learning how a two-stage recommender is built and tested, and comparing retrieva
 ## Limitations and risks
 
 - **It favours what is already popular.** All lists together show 6.1% of the catalogue. Used on real traffic it would reinforce its own choices.
-- **New movies stay hidden.** When likes are withheld from a movie, the two-tower model finds it in the top 100 for 2.3% of the likes, against 32.5% with them.
+- **New movies stay hidden.** When likes are withheld from a movie, the two-tower model finds it in the top 100 for 2.3% of the likes, against 32.5% with them. Plain genre overlap finds 5.6%, although it places them lower on average.
 - **New users get popular movies.** Naming genres helped slightly on 599 new users in the validation window and did not help the 31 in the test window.
 - **Models are not updated inside the test window**, which spans two years. Real use would retrain, so the scores may differ.
 - **Quality per group is unknown.** Nobody has checked whether some users get worse lists.

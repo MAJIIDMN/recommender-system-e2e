@@ -70,8 +70,8 @@ Coverage is the share of the 3,883 movies that appears in anyone's top 10. Diver
 | Case | Result |
 |---|---|
 | 599 new users, validation window | Popular in 30 days: nDCG@10 0.311. In the genres they name: 0.318 |
-| 31 new users, test window | 0.369 and 0.352. Naming genres did not help this small group |
-| Movies with their likes hidden | The two-tower finds them in the top 100 for 2.3% of the likes, against 32.5% when the likes are known |
+| 31 new users, test window | 0.369 and 0.352. Naming genres did not help this small group, and all-time popularity did best (0.385) |
+| Movies with their likes hidden | The two-tower finds them in the top 100 for 2.3% of the likes, against 32.5% when the likes are known. Plain genre overlap finds 5.6% |
 
 A new user's first five likes stand in for the genres they would name. All tables, depths and re-ranker settings are in the reports for the [test window](reports/ml-1m/results.md) and the [validation window](reports/ml-1m-val/results.md).
 
