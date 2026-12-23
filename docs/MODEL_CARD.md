@@ -44,6 +44,10 @@ Gender, age, occupation and zip code are in the dataset and are not used ([ADR 0
 
 All systems, recall by depth, and new users and items: [reports/ml-1m/results.md](../reports/ml-1m/results.md).
 
+A second run on a laptop with 8 CPU threads gave the same tables, apart from cost. In `metrics.json`, a few new-item values changed after the third decimal, because the BLAS thread count decides how near-ties are rounded. `OPENBLAS_NUM_THREADS=2` gave the committed values on that laptop.
+
+Serving speed, with the machine it was measured on: [reports/ml-1m/serving.md](../reports/ml-1m/serving.md).
+
 The intervals come from resampling users. They do not cover other seeds, other cut-off dates or other datasets.
 
 ## Intended use

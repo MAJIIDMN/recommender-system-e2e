@@ -1,30 +1,32 @@
 {
   "model_version": "v0001",
-  "cpus": 2,
+  "cpu": "Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz",
+  "cpus": 8,
+  "load_average_before": 2.39,
   "serving": [
     {
       "clients": 1,
       "requests": 1000,
-      "p50_ms": 5.5,
-      "p95_ms": 7.6,
-      "p99_ms": 36.9,
-      "requests_per_second": 166.4
+      "p50_ms": 4.9,
+      "p95_ms": 5.8,
+      "p99_ms": 6.0,
+      "requests_per_second": 199.9
     },
     {
       "clients": 4,
       "requests": 1000,
-      "p50_ms": 23.7,
-      "p95_ms": 31.7,
-      "p99_ms": 45.8,
-      "requests_per_second": 161.2
+      "p50_ms": 16.5,
+      "p95_ms": 20.5,
+      "p99_ms": 22.5,
+      "requests_per_second": 239.0
     },
     {
       "clients": 16,
       "requests": 1000,
-      "p50_ms": 103.6,
-      "p95_ms": 160.6,
-      "p99_ms": 2127.4,
-      "requests_per_second": 113.1
+      "p50_ms": 81.2,
+      "p95_ms": 119.9,
+      "p99_ms": 144.8,
+      "requests_per_second": 188.0
     }
   ],
   "indexes": {
@@ -33,64 +35,64 @@
         "index": "exact",
         "recall": 1.0,
         "p50_ms": 0.1,
-        "p95_ms": 0.6,
-        "p99_ms": 1.7,
-        "build_seconds": 0.1
+        "p95_ms": 0.2,
+        "p99_ms": 0.2,
+        "build_seconds": 0.0
       },
       {
         "index": "hnsw",
         "ef_search": 128,
         "recall": 0.999,
-        "p50_ms": 0.1,
-        "p95_ms": 0.4,
-        "p99_ms": 0.5,
-        "build_seconds": 1.5
+        "p50_ms": 0.2,
+        "p95_ms": 0.3,
+        "p99_ms": 0.4,
+        "build_seconds": 0.6
       },
       {
         "index": "hnsw",
         "ef_search": 512,
         "recall": 0.9999,
-        "p50_ms": 0.3,
-        "p95_ms": 0.3,
-        "p99_ms": 0.4,
-        "build_seconds": 0.4
+        "p50_ms": 0.7,
+        "p95_ms": 0.9,
+        "p99_ms": 1.1,
+        "build_seconds": 0.7
       }
     ],
     "two_tower_3, 3883 items": [
       {
         "index": "exact",
         "recall": 1.0,
-        "p50_ms": 0.1,
-        "p95_ms": 0.1,
-        "p99_ms": 0.1,
+        "p50_ms": 0.2,
+        "p95_ms": 0.3,
+        "p99_ms": 0.3,
         "build_seconds": 0.0
       },
       {
         "index": "hnsw",
         "ef_search": 128,
         "recall": 0.8306,
-        "p50_ms": 0.1,
-        "p95_ms": 0.1,
-        "p99_ms": 0.1,
-        "build_seconds": 0.2
+        "p50_ms": 0.2,
+        "p95_ms": 0.2,
+        "p99_ms": 0.2,
+        "build_seconds": 0.5
       },
       {
         "index": "hnsw",
         "ef_search": 512,
         "recall": 0.8566,
-        "p50_ms": 0.2,
-        "p95_ms": 0.2,
-        "p99_ms": 0.3,
-        "build_seconds": 0.3
+        "p50_ms": 0.5,
+        "p95_ms": 0.6,
+        "p99_ms": 0.6,
+        "build_seconds": 0.5
       }
     ],
     "made-up vectors, 50000 items": [
       {
         "index": "exact",
         "recall": 1.0,
-        "p50_ms": 0.4,
-        "p95_ms": 0.5,
-        "p99_ms": 1.1,
+        "p50_ms": 0.8,
+        "p95_ms": 3.1,
+        "p99_ms": 3.9,
         "build_seconds": 0.0
       },
       {
@@ -99,17 +101,17 @@
         "recall": 0.998,
         "p50_ms": 0.2,
         "p95_ms": 0.2,
-        "p99_ms": 3.5,
-        "build_seconds": 7.7
+        "p99_ms": 0.2,
+        "build_seconds": 13.8
       },
       {
         "index": "hnsw",
         "ef_search": 512,
         "recall": 1.0,
-        "p50_ms": 0.4,
-        "p95_ms": 0.6,
-        "p99_ms": 0.8,
-        "build_seconds": 7.4
+        "p50_ms": 2.0,
+        "p95_ms": 2.4,
+        "p99_ms": 2.9,
+        "build_seconds": 20.0
       }
     ]
   }

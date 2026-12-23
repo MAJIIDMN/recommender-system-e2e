@@ -10,7 +10,7 @@ A two-stage movie recommender: retrieval, ranking and re-ranking, tested on a ti
 
 ![Two charts. Left: recall by list depth from 10 to 500. The ranked pool of four retrievers stays above every single retriever up to 300 items, where its line ends. Right: nDCG@10 against genre distance for MMR and the genre cap. Accuracy stays nearly flat at first and falls faster beyond a genre distance of about 0.77.](docs/images/results.png)
 
-On MovieLens 1M the full chain reaches an nDCG@10 of 0.262, against 0.237 for the best single method and 0.212 for a plain popularity list. The API answers with a p95 of 7.6 ms for one client on a VPS with 2 CPUs.
+On MovieLens 1M the full chain reaches an nDCG@10 of 0.262, against 0.237 for the best single method and 0.212 for a plain popularity list. The API answers with a p95 of 5.8 ms for one client on a laptop.
 
 ## Why
 
@@ -77,15 +77,15 @@ A new user's first five likes stand in for the genres they would name. All table
 
 ### Serving
 
-`make serve-bench` starts the API and sends 1,000 requests per row. Client and server share the 2 CPUs.
+`make serve-bench` starts the API and sends 1,000 requests per row. Client and server shared a laptop (Intel Core i7-10510U, 4 cores, 8 threads) that was not idle: the load average was 2.4 before the start.
 
 | Clients | p50 | p95 | p99 | Requests/s |
 |---|---|---|---|---|
-| 1 | 5.5 ms | 7.6 ms | 36.9 ms | 166 |
-| 4 | 23.7 ms | 31.7 ms | 45.8 ms | 161 |
-| 16 | 103.6 ms | 160.6 ms | 2,127 ms | 113 |
+| 1 | 4.9 ms | 5.8 ms | 6.0 ms | 200 |
+| 4 | 16.5 ms | 20.5 ms | 22.5 ms | 239 |
+| 16 | 81.2 ms | 119.9 ms | 144.8 ms | 188 |
 
-One process handles about 160 requests per second, and more clients only wait longer. Approximate search does not help at this catalogue size: [reports/ml-1m/serving.md](reports/ml-1m/serving.md) compares it with exact search.
+One process handles about 190 to 240 requests per second, and more clients mostly wait longer. Approximate search does not help at this catalogue size: [reports/ml-1m/serving.md](reports/ml-1m/serving.md) compares it with exact search.
 
 ## How it works
 
