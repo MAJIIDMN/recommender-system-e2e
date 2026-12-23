@@ -18,6 +18,7 @@ _BUILTIN = (
     "recsys.retrieval.item_cf",
     "recsys.retrieval.als",
     "recsys.retrieval.two_tower",
+    "recsys.ranking.rankers",
 )
 
 
