@@ -1,0 +1,19 @@
+# Synthetic data, small models: a full run in seconds, without network access.
+name: smoke
+threads: 1
+models_dir: runs/smoke/models
+source: {impl: synthetic}
+split: {val_from: 0.8, test_from: 0.9, ranker_windows: 2}
+baselines:
+  - {impl: popularity}
+  - {impl: item_cf}
+  - {impl: als, params: {factors: 16}}
+  - {impl: two_tower, params: {dim: 16, hidden: 16, epochs: 10, batch: 256, rate: 0.01}}
+retrieval:
+  per_source: 60
+  sources:
+    - {impl: item_cf}
+    - {impl: als, params: {factors: 16}}
+    - {impl: two_tower, params: {dim: 16, hidden: 16, epochs: 10, batch: 256, rate: 0.01}}
+ranker: {impl: lambdarank, params: {trees: 40, min_leaf: 50}}
+reranker: {impl: mmr, params: {relevance: 0.8}}

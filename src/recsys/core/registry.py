@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from importlib import import_module
+from inspect import signature
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -39,13 +40,16 @@ def register(stage: str, name: str) -> Callable[[type], type]:
     return add
 
 
-def create(stage: str, spec: StageSpec) -> Any:
+def create(stage: str, spec: StageSpec, **defaults: Any) -> Any:
+    """Build the implementation. `defaults` it has no parameter for are ignored."""
     for module in _BUILTIN:
         import_module(module)
     if (stage, spec.impl) not in _CLASSES:
         known = sorted(name for s, name in _CLASSES if s == stage)
         raise ValueError(f"unknown {stage} {spec.impl!r}; choose from {', '.join(known)}")
+    cls = _CLASSES[stage, spec.impl]
+    accepted = {k: v for k, v in defaults.items() if k in signature(cls).parameters}
     try:
-        return _CLASSES[stage, spec.impl](**spec.params)
+        return cls(**accepted | spec.params)
     except TypeError as e:
         raise ValueError(f"{stage} {spec.impl!r}: {e}") from e

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -28,11 +29,13 @@ class Pool:
 
 
 class CandidatePool:
-    def __init__(self, sources: list[StageSpec], per_source: int) -> None:
+    def __init__(self, sources: list[StageSpec], per_source: int, **defaults: Any) -> None:
         self.per_source = per_source
         # Numbered, because one implementation may appear twice with different settings.
         self.names = [f"{spec.impl}_{n}" for n, spec in enumerate(sources)]
-        self.retrievers: list[Retriever] = [create("retriever", spec) for spec in sources]
+        self.retrievers: list[Retriever] = [
+            create("retriever", spec, **defaults) for spec in sources
+        ]
 
     def fit(self, history: History) -> None:
         for retriever in self.retrievers:
