@@ -1,0 +1,44 @@
+"""Maps (stage, name) to a class, so a YAML file can choose implementations."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from importlib import import_module
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+_CLASSES: dict[tuple[str, str], type] = {}
+# Importing these modules fills the registry.
+_BUILTIN = (
+    "recsys.data.movielens",
+    "recsys.data.synthetic",
+)
+
+
+class StageSpec(BaseModel):
+    """`{impl: als, params: {factors: 64}}` in YAML."""
+
+    model_config = ConfigDict(extra="forbid")
+    impl: str
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+def register(stage: str, name: str) -> Callable[[type], type]:
+    def add(cls: type) -> type:
+        _CLASSES[stage, name] = cls
+        return cls
+
+    return add
+
+
+def create(stage: str, spec: StageSpec) -> Any:
+    for module in _BUILTIN:
+        import_module(module)
+    if (stage, spec.impl) not in _CLASSES:
+        known = sorted(name for s, name in _CLASSES if s == stage)
+        raise ValueError(f"unknown {stage} {spec.impl!r}; choose from {', '.join(known)}")
+    try:
+        return _CLASSES[stage, spec.impl](**spec.params)
+    except TypeError as e:
+        raise ValueError(f"{stage} {spec.impl!r}: {e}") from e
