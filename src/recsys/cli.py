@@ -9,6 +9,7 @@ import typer
 import typer.core
 from pydantic import ValidationError
 
+from recsys.bundle import BundleError
 from recsys.config import Settings, load_settings
 from recsys.core.registry import create
 from recsys.core.types import Dataset
@@ -16,7 +17,7 @@ from recsys.data import movielens
 from recsys.data.movielens import DataError
 
 # Mistakes the user can fix: shown as one line. Anything else keeps its traceback.
-EXPECTED = (DataError, FileNotFoundError, ValidationError, ValueError)
+EXPECTED = (BundleError, DataError, FileNotFoundError, ValidationError, ValueError)
 
 
 class _Commands(typer.core.TyperGroup):
@@ -80,3 +81,71 @@ def figure(
 
     draw(metrics, out)
     typer.echo(f"wrote {out}")
+
+
+MODELS = typer.Option(Path("models"), "--models-dir", help="Folder with the model versions.")
+
+
+@app.command("train")
+def train_command(
+    config: Path = CONFIG,
+    override: list[str] = OVERRIDE,
+    moment: str = typer.Option("now", help="Learn from events before val, test, or now (all)."),
+) -> None:
+    """Fit all stages, save them as the next model version and make it current."""
+    from recsys import bundle
+    from recsys.recommender import train
+
+    if moment not in ("val", "test", "now"):
+        raise ValueError(f"--moment must be val, test or now, not {moment!r}")
+    settings, dataset = _load(config, override)
+    version = bundle.save(train(settings, dataset, moment), dataset.user_ids, settings)
+    typer.echo(f"{settings.models_dir / version} is current")
+
+
+@app.command()
+def activate(version: str, models_dir: Path = MODELS) -> None:
+    """Make an existing model version current. Restart the server to use it."""
+    from recsys import bundle
+
+    bundle.activate(models_dir, version)
+    typer.echo(f"{models_dir / version} is current")
+
+
+@app.command()
+def recommend(
+    user_id: int,
+    k: int = typer.Option(10, min=1, max=100),
+    genre: list[str] = typer.Option(None, help="Taste of a new user; repeat for several."),
+    models_dir: Path = MODELS,
+) -> None:
+    """Print a list for one user from the current model."""
+    from recsys import bundle
+
+    model = bundle.load(models_dir)
+    found = model.recommender.recommend(model.row_of(user_id), k, genre or ())
+    catalogue = model.recommender.history.catalogue
+    typer.echo(f"user {user_id}, {found.strategy}, model {model.version}")
+    for place, item in enumerate(found.items, 1):
+        names = zip(catalogue.genre_names, catalogue.genres[item], strict=True)
+        genres = ", ".join(name for name, has in names if has)
+        typer.echo(f"{place:>3}. {catalogue.titles[item]}  [{genres}]")
+
+
+@app.command()
+def serve(
+    port: int = typer.Option(8000, min=1, max=65535),
+    host: str = typer.Option("127.0.0.1", help="There is no authentication: keep it local."),
+    models_dir: Path = MODELS,
+) -> None:
+    """Answer GET /recommend and GET /healthz from the current model."""
+    import uvicorn
+
+    from recsys import bundle
+    from recsys.api import create_app
+
+    uvicorn.run(create_app(bundle.load(models_dir)), host=host, port=port, access_log=False)
+
+
+if __name__ == "__main__":
+    app()
