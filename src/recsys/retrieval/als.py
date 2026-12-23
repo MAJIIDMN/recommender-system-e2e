@@ -18,9 +18,9 @@ class ALS(EmbeddingRetriever):
 
     def __init__(
         self,
-        factors: int = 64,
-        regularization: float = 0.05,
-        alpha: float = 10,
+        factors: int = 32,
+        regularization: float = 5,
+        alpha: float = 2,
         iterations: int = 15,
         content_ridge: float = 10,
         seed: int = 0,

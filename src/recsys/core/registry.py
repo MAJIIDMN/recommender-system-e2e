@@ -17,6 +17,7 @@ _BUILTIN = (
     "recsys.retrieval.popularity",
     "recsys.retrieval.item_cf",
     "recsys.retrieval.als",
+    "recsys.retrieval.two_tower",
 )
 
 

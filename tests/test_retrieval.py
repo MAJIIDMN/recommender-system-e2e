@@ -13,6 +13,7 @@ RETRIEVERS = [
     StageSpec(impl="item_cf"),
     StageSpec(impl="als", params={"factors": 16}),
     StageSpec(impl="als", params={"factors": 16, "index": {"impl": "hnsw"}}),
+    StageSpec(impl="two_tower", params={"dim": 16, "hidden": 16, "epochs": 5, "rate": 0.01}),
 ]
 
 
