@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import platform
 import socket
 import subprocess
 import sys
@@ -127,11 +128,21 @@ def clustered_vectors(n: int, dim: int, seed: int = 0) -> np.ndarray:
     return (vectors / np.linalg.norm(vectors, axis=1, keepdims=True)).astype(np.float32)
 
 
+def cpu_name() -> str:
+    try:
+        lines = Path("/proc/cpuinfo").read_text().splitlines()
+    except OSError:
+        lines = []
+    names = [line.split(":", 1)[1].strip() for line in lines if line.startswith("model name")]
+    return names[0] if names else platform.machine()
+
+
 def run(models_dir: Path, requests: int, synthetic_items: int, seed: int = 0) -> dict[str, Any]:
     bundle: Bundle = load(models_dir)
     recommender = bundle.recommender
     rng = np.random.default_rng(seed)
     ids = rng.choice(bundle.user_ids[recommender.history.warm], requests)
+    load_average = round(os.getloadavg()[0], 2)
     with server(models_dir) as port:
         load_test(port, ids[: min(50, requests)], clients=1)  # warm-up, not counted
         serving = [load_test(port, ids, clients) for clients in (1, 4, 16)]
@@ -148,7 +159,9 @@ def run(models_dir: Path, requests: int, synthetic_items: int, seed: int = 0) ->
     )
     return {
         "model_version": bundle.version,
+        "cpu": cpu_name(),
         "cpus": os.cpu_count(),
+        "load_average_before": load_average,
         "serving": serving,
         "indexes": indexes,
     }
@@ -158,7 +171,9 @@ def markdown(result: dict[str, Any]) -> str:
     lines = [
         "# Serving benchmark",
         "",
-        f"Client, server and everything else share one machine with {result['cpus']} CPUs. "
+        f"Client, server and everything else share one machine with {result['cpus']} CPUs "
+        f"({result['cpu']}). The load average over one minute was "
+        f"{result['load_average_before']} before the start. "
         "One server process, 10 items per request, warm users drawn at random.",
         "",
         "| Clients | Requests | p50 | p95 | p99 | Requests/s |",
