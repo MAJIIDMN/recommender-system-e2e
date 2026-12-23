@@ -95,8 +95,9 @@ def new_items(
 
     genres = history.catalogue.genre_unit
     taste = history.liked[users] @ genres
-    everything = np.tile(np.arange(len(history.catalogue)), (len(users), 1))
-    scores = {name: model.score(users, everything) for name, model in models.items()}
+    scores = {
+        name: _score_all(model, users, len(history.catalogue)) for name, model in models.items()
+    }
     scores["genre overlap only"] = taste @ genres.T
     seen = window.history.seen[users].nonzero()
     for name, table in scores.items():
@@ -116,3 +117,9 @@ def new_items(
             "recall@100": float(np.mean(found)),
         }
     return result
+
+
+def _score_all(model: EmbeddingRetriever, users: np.ndarray, n_items: int) -> np.ndarray:
+    """Users x catalogue. A few users at a time, or gathering item vectors takes 600 MB."""
+    batches = np.array_split(users, len(users) // 32 + 1)
+    return np.vstack([model.score(b, np.tile(np.arange(n_items), (len(b), 1))) for b in batches])
