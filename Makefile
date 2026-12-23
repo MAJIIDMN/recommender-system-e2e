@@ -4,8 +4,9 @@ unexport PYTHONPATH
 RUN := uv run --no-sync
 CODE := src tests
 CONFIG ?= configs/ml-1m.yaml
+PORT ?= 8000
 
-.PHONY: setup hooks test lint format data eval figure smoke clean
+.PHONY: setup hooks test lint format data eval figure train serve serve-bench smoke clean
 
 setup:            ## everything needed for tests and the offline smoke run
 	uv sync --frozen
@@ -33,8 +34,20 @@ eval:             ## train and score on the test window, writes reports/ml-1m/
 figure:           ## redraw docs/images/results.png (installs matplotlib)
 	uv run --frozen --extra figures recsys figure
 
-smoke:            ## the same evaluation on synthetic data, offline; writes to runs/
+train:            ## fit on all ratings and save the next version in models/
+	$(RUN) recsys train -c $(CONFIG)
+
+serve:            ## GET /recommend on 127.0.0.1:PORT from the current model
+	$(RUN) recsys serve --port $(PORT)
+
+serve-bench:      ## train if needed, then measure latency; writes reports/ml-1m/serving.md
+	test -f models/CURRENT || $(MAKE) train
+	$(RUN) recsys bench --out reports/ml-1m
+
+smoke:            ## evaluate, train and load-test on synthetic data, offline; writes to runs/
 	$(RUN) recsys eval -c configs/smoke.yaml
+	$(RUN) recsys train -c configs/smoke.yaml
+	$(RUN) recsys bench --models-dir runs/smoke/models --requests 100 --synthetic-items 5000
 
 clean:            ## remove run outputs
 	rm -rf runs

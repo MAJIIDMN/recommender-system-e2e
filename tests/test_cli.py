@@ -34,3 +34,21 @@ def test_mistakes_are_one_line_without_a_traceback(tmp_path, args, message):
     assert result.exit_code == 2
     assert message in result.output
     assert "Traceback" not in result.output
+
+
+def test_train_recommend_and_roll_back(tmp_path):
+    models = str(tmp_path / "models")
+    args = ["train", "-c", "configs/smoke.yaml", "-o", f"models_dir={models}", "--moment"]
+    for moment in ("test", "now"):
+        result = run(app, [*args, moment])
+        assert result.exit_code == 0, result.output
+    assert "v0002 is current" in result.output
+
+    listed = run(app, ["recommend", "1", "--k", "3", "--models-dir", models]).output
+    assert "user 1, personal, model v0002" in listed
+    assert len(listed.splitlines()) == 4
+    new = ["recommend", "9999", "--genre", "Horror", "--models-dir", models]
+    assert "popular_in_genres" in run(app, new).output
+
+    assert run(app, ["activate", "v0001", "--models-dir", models]).exit_code == 0
+    assert "model v0001" in run(app, ["recommend", "1", "--models-dir", models]).output

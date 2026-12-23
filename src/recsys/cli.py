@@ -147,5 +147,24 @@ def serve(
     uvicorn.run(create_app(bundle.load(models_dir)), host=host, port=port, access_log=False)
 
 
+@app.command()
+def bench(
+    requests: int = typer.Option(1000, min=1, help="Requests per number of clients."),
+    synthetic_items: int = typer.Option(50_000, min=1000, help="Size of the made-up catalogue."),
+    models_dir: Path = MODELS,
+    out: Path = typer.Option(Path("runs/bench"), help="Report folder."),
+) -> None:
+    """Start the API, measure its latency, then compare exact with approximate search."""
+    import json
+
+    from recsys.bench import markdown, run
+
+    result = run(models_dir, requests, synthetic_items)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "serving.json").write_text(json.dumps(result, indent=2) + "\n")
+    (out / "serving.md").write_text(markdown(result))
+    typer.echo(markdown(result))
+
+
 if __name__ == "__main__":
     app()
