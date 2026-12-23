@@ -17,4 +17,4 @@ retrieval:
     - {impl: als}
     - {impl: two_tower}
 ranker: {impl: lambdarank}
-reranker: {impl: mmr, params: {relevance: 0.8}}
+reranker: {impl: genre_cap, params: {limit: 4}}
