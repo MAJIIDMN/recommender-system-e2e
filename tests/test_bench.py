@@ -13,6 +13,7 @@ def test_bench_measures_a_real_server(tmp_path, settings, recommender, dataset):
         assert row["requests"] == 40
         assert 0 < row["p50_ms"] <= row["p95_ms"] <= row["p99_ms"]
     assert f"| {result['serving'][0]['p95_ms']} ms " in markdown(result)
+    assert result["cpu"] and f"({result['cpu']})" in markdown(result)
 
 
 def test_exact_search_is_the_reference_and_hnsw_comes_close():
