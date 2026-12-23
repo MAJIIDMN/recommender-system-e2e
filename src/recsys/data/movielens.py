@@ -82,7 +82,9 @@ def parse(movies: bytes, ratings: bytes) -> Dataset:
         genres=genres,
         genre_names=genre_names,
     )
-    table = np.array(ratings.replace(b"::", b" ").split(), dtype=np.int64).reshape(-1, 4)
+    # fromstring parses in C; splitting into Python objects first takes three times the memory.
+    text = ratings.replace(b"::", b" ").decode("ascii")
+    table = np.fromstring(text, sep=" ", dtype=np.int64).reshape(-1, 4)
     table = table[np.argsort(table[:, 3], kind="stable")]
     user_ids, user = np.unique(table[:, 0], return_inverse=True)
     order = np.argsort(item_ids)

@@ -13,6 +13,10 @@ _CLASSES: dict[tuple[str, str], type] = {}
 _BUILTIN = (
     "recsys.data.movielens",
     "recsys.data.synthetic",
+    "recsys.retrieval.index",
+    "recsys.retrieval.popularity",
+    "recsys.retrieval.item_cf",
+    "recsys.retrieval.als",
 )
 
 

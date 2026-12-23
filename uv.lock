@@ -1068,6 +1068,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "scipy" },
+    { name = "threadpoolctl" },
     { name = "typer" },
     { name = "uvicorn" },
 ]
@@ -1097,6 +1098,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.9" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scipy", specifier = ">=1.14" },
+    { name = "threadpoolctl", specifier = ">=3.5" },
     { name = "typer", specifier = ">=0.15" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
