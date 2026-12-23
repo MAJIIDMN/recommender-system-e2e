@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+from implicit.cpu.als import AlternatingLeastSquares
+from threadpoolctl import threadpool_limits
 
 from recsys.core.registry import register
 from recsys.core.types import History
@@ -33,9 +35,6 @@ class ALS(EmbeddingRetriever):
         self.seed, self.threads = seed, threads
 
     def vectors(self, history: History) -> tuple[np.ndarray, np.ndarray]:
-        from implicit.cpu.als import AlternatingLeastSquares
-        from threadpoolctl import threadpool_limits
-
         # implicit runs its own threads; BLAS threads on top of them slow it down.
         with threadpool_limits(1, "blas"):
             model = AlternatingLeastSquares(

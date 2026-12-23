@@ -30,10 +30,10 @@ class LambdaRank:
 
     def __init__(
         self,
-        trees: int = 150,
+        trees: int = 100,
         rate: float = 0.05,
-        leaves: int = 15,
-        min_leaf: int = 100,
+        leaves: int = 5,
+        min_leaf: int = 300,
         feature_share: float = 0.7,
         truncation: int = 20,
         seed: int = 0,

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
 from recsys.config import Settings
 from recsys.core.registry import create
@@ -119,15 +121,21 @@ def train(settings: Settings, dataset: Dataset, moment: Moment = "test") -> Reco
     """
     snapshots = make_snapshots(dataset, settings.split, settings.positive_rating)
     history, windows = _windows(snapshots, moment)
-    rows = []
-    for window in windows:
-        pool = new_pool(settings)
-        pool.fit(window.history)
-        rows.append(training_rows(pool, window))
+
+    pool = new_pool(settings)
+
+    def window_rows(window: Snapshot) -> tuple[np.ndarray, ...]:
+        window_pool = new_pool(settings)
+        window_pool.fit(window.history)
+        return training_rows(window_pool, window)
+
+    # One fit per thread and one BLAS thread per fit is faster than the other way round.
+    with threadpool_limits(1, "blas"), ThreadPoolExecutor(settings.threads) as threads:
+        final = threads.submit(pool.fit, history)
+        rows = list(threads.map(window_rows, windows))
+        final.result()
     ranker = new_ranker(settings)
     ranker.fit(*(np.concatenate(column) for column in zip(*rows, strict=True)))
-    pool = new_pool(settings)
-    pool.fit(history)
     return Recommender(history, pool, ranker, create("reranker", settings.reranker))
 
 

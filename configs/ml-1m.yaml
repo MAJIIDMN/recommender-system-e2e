@@ -1,0 +1,20 @@
+# MovieLens 1M. Every setting was chosen on the validation window, never on the test window.
+name: ml-1m
+threads: 2
+source: {impl: movielens, params: {path: data/raw/ml-1m.zip}}
+split: {val_from: 0.8, test_from: 0.9, ranker_windows: 3, window: 0.1}
+baselines:
+  - {impl: popularity}
+  - {impl: popularity, params: {days: 30}}
+  - {impl: item_cf}
+  - {impl: als}
+  - {impl: two_tower}
+retrieval:
+  per_source: 200
+  sources:
+    - {impl: popularity, params: {days: 30}}
+    - {impl: item_cf}
+    - {impl: als}
+    - {impl: two_tower}
+ranker: {impl: lambdarank}
+reranker: {impl: mmr, params: {relevance: 0.8}}
