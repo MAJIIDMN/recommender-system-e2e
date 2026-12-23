@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
 from threadpoolctl import threadpool_limits
 
 from recsys.config import Settings
-from recsys.core.registry import create
+from recsys.core.registry import SettingsError, create
 from recsys.core.stages import Ranker, Reranker
 from recsys.core.types import NO_ITEM, Candidates, Dataset, History
 from recsys.data.split import Snapshot, Snapshots, make_snapshots
@@ -100,6 +100,8 @@ def training_rows(pool: CandidatePool, window: Snapshot) -> tuple[np.ndarray, ..
     """
     targets = window.targets()
     users = np.array([u for u in targets if window.history.warm[u]], dtype=int)
+    if not len(users):
+        raise SettingsError("a label window has no user with a past; make split.window longer")
     found = pool.retrieve(users)
     features, groups = FeatureBuilder(window.history).build(users, found)
     items = np.split(found.items[found.items != NO_ITEM], np.cumsum(groups)[:-1])
@@ -125,6 +127,8 @@ def train(settings: Settings, dataset: Dataset, moment: Moment = "test") -> Reco
     pool = new_pool(settings)
 
     def window_rows(window: Snapshot) -> tuple[np.ndarray, ...]:
+        # A fresh History drops its cached matrices when this window is done.
+        window = replace(window, history=replace(window.history))
         window_pool = new_pool(settings)
         window_pool.fit(window.history)
         return training_rows(window_pool, window)
@@ -135,7 +139,9 @@ def train(settings: Settings, dataset: Dataset, moment: Moment = "test") -> Reco
         rows = list(threads.map(window_rows, windows))
         final.result()
     ranker = new_ranker(settings)
-    ranker.fit(*(np.concatenate(column) for column in zip(*rows, strict=True)))
+    table = [np.concatenate(column) for column in zip(*rows, strict=True)]
+    del rows
+    ranker.fit(*table)
     return Recommender(history, pool, ranker, create("reranker", settings.reranker))
 
 

@@ -39,7 +39,7 @@ def draw(metrics: Path, out: Path) -> None:
         for n, point in enumerate(points):
             value = point.get("relevance", point.get("limit"))
             if impl == "genre_cap" or n in (0, 3, len(points) - 1):
-                shift = (0, 9) if impl == "mmr" else (0, -16)
+                shift = (0, -16) if impl == "mmr" else (0, 9)
                 right.annotate(
                     f"{value:g}", (x[n], y[n]), shift, textcoords="offset points", ha="center",
                     color=MUTED, fontsize=9,

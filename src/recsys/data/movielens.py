@@ -34,7 +34,7 @@ def fetch(out: Path = DEFAULT_PATH, local: Path | None = None) -> Path:
         else:
             context = ssl.create_default_context(cafile=certifi.where())
             with (
-                urllib.request.urlopen(URL, timeout=60, context=context) as response,
+                urllib.request.urlopen(URL, timeout=30, context=context) as response,
                 part.open("wb") as file,
             ):
                 shutil.copyfileobj(response, file)

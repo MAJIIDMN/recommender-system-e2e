@@ -2,10 +2,11 @@ import numpy as np
 import pytest
 
 from recsys.config import Split
+from recsys.core.registry import StageSpec
 from recsys.data.split import make_snapshots
 from recsys.data.synthetic import Synthetic
 from recsys.evaluation.cold_start import hide_items, new_items, new_users
-from recsys.evaluation.runner import evaluate
+from recsys.evaluation.runner import evaluate, label_all
 from recsys.retrieval.two_tower import TwoTower
 
 
@@ -79,3 +80,9 @@ def test_new_items_are_placed_better_than_by_chance(snapshots):
     result = new_items(window, without, {"two_tower": model}, hidden)
     assert result["likes"] > 50
     assert result["models"]["two_tower"]["percentile"] > 0.55
+
+
+def test_baselines_with_one_name_stay_apart():
+    specs = [StageSpec(impl="als"), StageSpec(impl="als", params={"factors": 8})]
+    specs.append(StageSpec(impl="popularity", params={"days": 30}))
+    assert label_all(specs) == ["als", "als #2", "popularity (days=30)"]

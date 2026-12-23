@@ -8,7 +8,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from recsys.core.registry import StageSpec
+from recsys.core.registry import SettingsError, StageSpec
 
 
 class _Strict(BaseModel):
@@ -65,7 +65,7 @@ def load_settings(path: str | Path, overrides: list[str] | None = None) -> Setti
     for text in overrides or []:
         key, sep, value = text.partition("=")
         if not sep or not key:
-            raise ValueError(f"override {text!r} is not key.path=value")
+            raise SettingsError(f"override {text!r} is not key.path=value")
         nested: Any = yaml.safe_load(value)
         for part in reversed(key.split(".")):
             nested = {part: nested}

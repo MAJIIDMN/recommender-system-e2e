@@ -24,6 +24,10 @@ _BUILTIN = (
 )
 
 
+class SettingsError(ValueError):
+    """A setting names something that does not exist or cannot work."""
+
+
 class StageSpec(BaseModel):
     """`{impl: als, params: {factors: 64}}` in YAML."""
 
@@ -46,10 +50,10 @@ def create(stage: str, spec: StageSpec, **defaults: Any) -> Any:
         import_module(module)
     if (stage, spec.impl) not in _CLASSES:
         known = sorted(name for s, name in _CLASSES if s == stage)
-        raise ValueError(f"unknown {stage} {spec.impl!r}; choose from {', '.join(known)}")
+        raise SettingsError(f"unknown {stage} {spec.impl!r}; choose from {', '.join(known)}")
     cls = _CLASSES[stage, spec.impl]
     accepted = {k: v for k, v in defaults.items() if k in signature(cls).parameters}
     try:
         return cls(**accepted | spec.params)
-    except TypeError as e:
-        raise ValueError(f"{stage} {spec.impl!r}: {e}") from e
+    except (TypeError, ValueError) as e:
+        raise SettingsError(f"{stage} {spec.impl!r}: {e}") from e

@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from recsys.config import Settings
-from recsys.core.registry import StageSpec, create
+from recsys.core.registry import SettingsError, StageSpec, create
 from recsys.core.stages import Retriever
 from recsys.core.types import Dataset, History
 from recsys.data.split import make_snapshots
@@ -26,10 +26,15 @@ RELEVANCE = [1.0, 0.95, 0.9, 0.8, 0.7, 0.5, 0.3]
 GENRE_LIMITS = [6, 4, 3]
 
 
-def label(spec: StageSpec) -> str:
-    """`popularity (days=30)`; an index is left out because it does not change the model."""
-    shown = ", ".join(f"{k}={v}" for k, v in spec.params.items() if k == "days")
-    return f"{spec.impl} ({shown})" if shown else spec.impl
+def label_all(specs: list[StageSpec]) -> list[str]:
+    """One distinct name per baseline: `als`, `popularity (days=30)`, `als #2`."""
+    names: list[str] = []
+    for spec in specs:
+        days = spec.params.get("days")
+        name = f"{spec.impl} (days={days})" if days else spec.impl
+        copies = sum(n == name or n.startswith(f"{name} #") for n in names)
+        names.append(f"{name} #{copies + 1}" if copies else name)
+    return names
 
 
 class _Scorer:
@@ -67,7 +72,7 @@ class _Scorer:
 
 def evaluate(settings: Settings, dataset: Dataset, moment: str = "test") -> dict[str, Any]:
     if moment not in ("val", "test"):
-        raise ValueError(f"evaluate on val or test, not {moment!r}")
+        raise SettingsError(f"evaluate on val or test, not {moment!r}")
     started = time.perf_counter()
     model = train(settings, dataset, moment)
     trained = time.perf_counter()
@@ -78,8 +83,7 @@ def evaluate(settings: Settings, dataset: Dataset, moment: str = "test") -> dict
     scorer = _Scorer(history, users, truth)
 
     systems, retrieval, fitted = {}, {}, {}
-    for spec in settings.baselines:
-        name = label(spec)
+    for name, spec in zip(label_all(settings.baselines), settings.baselines, strict=True):
         fitted[name] = retriever = _reuse(settings, model, spec)
         found = retriever.retrieve(users, DEPTHS[-1]).items
         systems[name] = scorer(name, found)
@@ -179,11 +183,11 @@ def _new_items(settings: Settings, window, fitted: dict[str, Retriever]) -> dict
 
     without, hidden = hide_items(history, share=0.1, seed=settings.seed)
     refitted = {}
-    for spec in settings.baselines:
-        if label(spec) in embedding:
+    for name, spec in zip(label_all(settings.baselines), settings.baselines, strict=True):
+        if name in embedding:
             model = create("retriever", spec, seed=settings.seed, threads=settings.threads)
             model.fit(without)
-            refitted[label(spec)] = model
+            refitted[name] = model
     return {
         "arrived": arrived,
         "hidden": new_items(window, without, refitted, hidden),

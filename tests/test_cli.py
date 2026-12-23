@@ -23,6 +23,10 @@ def test_eval_writes_both_reports(tmp_path):
     ("args", "message"),
     [
         (["eval", "-c", "configs/smoke.yaml", "-o", "ranker.impl=oracle"], "choose from"),
+        (
+            ["eval", "-c", "configs/smoke.yaml", "-o", "reranker.params.relevance=7"],
+            "between 0 and 1",
+        ),
         (["eval", "-c", "configs/none.yaml"], "configs/none.yaml"),
         (["eval", "-o", "source.params.path=missing.zip"], "make data"),
         (["data", "--from", "README.md", "--out", "OUT"], "checksum mismatch"),

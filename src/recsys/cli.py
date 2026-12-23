@@ -11,13 +11,14 @@ from pydantic import ValidationError
 
 from recsys.bundle import BundleError
 from recsys.config import Settings, load_settings
-from recsys.core.registry import create
+from recsys.core.registry import SettingsError, create
 from recsys.core.types import Dataset
 from recsys.data import movielens
 from recsys.data.movielens import DataError
+from recsys.newcomers import UnknownGenre
 
 # Mistakes the user can fix: shown as one line. Anything else keeps its traceback.
-EXPECTED = (BundleError, DataError, FileNotFoundError, ValidationError, ValueError)
+EXPECTED = (BundleError, DataError, FileNotFoundError, SettingsError, UnknownGenre, ValidationError)
 
 
 class _Commands(typer.core.TyperGroup):
@@ -97,7 +98,7 @@ def train_command(
     from recsys.recommender import train
 
     if moment not in ("val", "test", "now"):
-        raise ValueError(f"--moment must be val, test or now, not {moment!r}")
+        raise SettingsError(f"--moment must be val, test or now, not {moment!r}")
     settings, dataset = _load(config, override)
     version = bundle.save(train(settings, dataset, moment), dataset.user_ids, settings)
     typer.echo(f"{settings.models_dir / version} is current")
